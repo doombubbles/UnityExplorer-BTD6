@@ -12,4 +12,5 @@ internal static class ModHelperData
     public const string RepoOwner = "doombubbles";
     public const string RepoName = "UnityExplorer-BTD6";
     public const string DllName = "UnityExplorer.BTD6.dll";
+    public const string Branch = "btd6";
 }
