@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using MelonLoader;
+using MelonLoader.Utils;
 using UnityExplorer;
 using UnityExplorer.Config;
 using UnityExplorer.Loader.ML;
@@ -14,22 +15,26 @@ using UnityExplorer.Loader.ML;
 
 [assembly: MelonInfo(typeof(ExplorerMelonMod), ExplorerCore.NAME, ExplorerCore.VERSION, ExplorerCore.AUTHOR)]
 [assembly: MelonGame(null, null)]
+#if INTEROP
+[assembly: MelonColor(255, 0, 128, 128)]
+#else
 [assembly: MelonColor(ConsoleColor.DarkCyan)]
+#endif
 
 namespace UnityExplorer
 {
     public class ExplorerMelonMod : MelonMod, IExplorerLoader
     {
         public string ExplorerFolderName => ExplorerCore.DEFAULT_EXPLORER_FOLDER_NAME;
-        public string ExplorerFolderDestination => MelonHandler.ModsDirectory;
+        public string ExplorerFolderDestination => MelonEnvironment.ModsDirectory;
 
 #if INTEROP
         public string UnhollowedModulesFolder => Path.Combine(
-            Path.GetDirectoryName(MelonHandler.ModsDirectory),
+            Path.GetDirectoryName(MelonEnvironment.ModsDirectory),
             Path.Combine("MelonLoader", "Il2CppAssemblies"));
 #else
         public string UnhollowedModulesFolder => Path.Combine(
-            Path.GetDirectoryName(MelonHandler.ModsDirectory),
+            Path.GetDirectoryName(MelonEnvironment.ModsDirectory),
             Path.Combine("MelonLoader", "Managed"));
 #endif
         public ConfigHandler ConfigHandler => _configHandler;
