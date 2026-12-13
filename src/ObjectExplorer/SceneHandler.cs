@@ -54,34 +54,27 @@ public static class SceneHandler
     /// <summary>Whether or not the "DontDestroyOnLoad" scene exists in this game.</summary>
     public static bool DontDestroyExists { get; private set; }
 
-    private const string dontDestroyName = "DontDestroyOnLoad";
+    private static Scene dontDestroyScene;
+
+    /// <summary>Whether the provided scene is the "DontDestroyOnLoad" scene.</summary>
+    public static bool IsDontDestroyScene(Scene scene) => DontDestroyExists && scene == dontDestroyScene;
 
     internal static void Init()
     {
         // Check if the game has "DontDestroyOnLoad"
+        // Unity 6.3 dropped the fixed -12 handle and stripped SceneManager.GetAllScenes
         try
         {
-            Type? sceneType = ReflectionUtility.GetTypeByName("UnityEngine.SceneManagement.Scene");
-            if (sceneType == null)
-            {
-                throw new Exception("This version of Unity does not ship with the 'Scene' class, or it was not unstripped.");
-            }
-            MethodInfo? method = sceneType.GetMethod("GetNameInternal", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-            string? sceneName = (string?)method?.Invoke(null, [-12]);
-            if (string.IsNullOrEmpty(sceneName))
-            {
-                throw new Exception("Scene.GetNameInternal returned null for DontDestroyOnLoad scene.");
-            }
-            DontDestroyExists = sceneName == dontDestroyName;
+            GameObject probe = new("UnityExplorer_DontDestroyProbe");
+            GameObject.DontDestroyOnLoad(probe);
+            dontDestroyScene = probe.scene;
+            GameObject.DestroyImmediate(probe);
+            DontDestroyExists = dontDestroyScene.IsValid();
         }
         catch (Exception ex)
         {
-            ExplorerCore.LogWarning($"Unable to check for existence of DontDestroyOnLoad scene via Scene.GetNameInternal: {ex}");
-#pragma warning disable CS0618 // 型またはメンバーが旧型式です
-            ExplorerCore.LogWarning("Falling back to checking loaded scenes for DontDestroyOnLoad via SceneManager.GetAllScenes(). This uses a deprecated API.");
-            // 非推奨APIだけど、6年近くたってもまだ使われてるので仕方なく使う
-            DontDestroyExists = SceneManager.GetAllScenes().Any(s => s.name == dontDestroyName);
-#pragma warning restore CS0618 // 型またはメンバーが旧型式です
+            DontDestroyExists = false;
+            ExplorerCore.LogWarning($"Unable to find the DontDestroyOnLoad scene: {ex}");
         }
 
         // Try to get all scenes in the build settings. This may not work.
@@ -119,7 +112,7 @@ public static class SceneHandler
         // Inspected scene will exist if it's DontDestroyOnLoad or HideAndDontSave
         bool inspectedExists =
             SelectedScene.HasValue
-            && ((DontDestroyExists && SelectedScene.Value.handle == -12)
+            && (IsDontDestroyScene(SelectedScene.Value)
                 || SelectedScene.Value.handle == -1);
 
         LoadedScenes.Clear();
@@ -143,7 +136,7 @@ public static class SceneHandler
 
         if (DontDestroyExists)
         {
-            LoadedScenes.Add(new Scene { m_Handle = -12 });
+            LoadedScenes.Add(dontDestroyScene);
         }
         LoadedScenes.Add(new Scene { m_Handle = -1 });
 
