@@ -53,7 +53,7 @@ public static class ExplorerCore
         Directory.CreateDirectory(ExplorerFolder);
         ConfigManager.Init(Loader.ConfigHandler);
 
-        Universe.Init(ConfigManager.Startup_Delay_Time.Value, LateInit, Log, new()
+        Universe.Init(ConfigManager.Startup_Delay_Time.Value, LateInit, LogUniverseLib, new()
         {
             Disable_EventSystem_Override = ConfigManager.Disable_EventSystem_Override.Value,
             Force_Unlock_Mouse = ConfigManager.Force_Unlock_Mouse.Value,
@@ -106,6 +106,16 @@ public static class ExplorerCore
             return;
 
         Log($"[Unity] {message}", logType);
+    }
+
+    private static void LogUniverseLib(string message, LogType logType)
+    {
+#if BTD6
+        // The type still gets cached; only the namespace lookup fails, on broken generic constraints in the game's interop assemblies
+        if (logType == LogType.Warning && message.Contains("Can't cache type") && message.Contains("System.TypeLoadException"))
+            return;
+#endif
+        Log(message, logType);
     }
 
     private static void Log(object message, LogType logType)
