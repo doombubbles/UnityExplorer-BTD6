@@ -3,7 +3,7 @@ namespace UnityExplorer;
 internal static class ModHelperData
 {
     public const string WorksOnVersion = "58.0";
-    public const string Version = "4.13.601";
+    public const string Version = "4.13.602";
     public const string Name = "UnityExplorer";
     public const string Description = "An in-game UI for exploring, debugging and modifying Unity games.";
     public const string Author = "Sinai, yukieiji, doombubbles";
