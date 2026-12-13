@@ -70,6 +70,10 @@ namespace UnityExplorer.Runtime
 
         public static bool IsBlacklisted(MemberInfo member)
         {
+            if (ConfigManager.Reflection_Hide_NativeInfoPtrs.Value
+                && (member.Name.StartsWith("NativeFieldInfoPtr_") || member.Name.StartsWith("NativeMethodInfoPtr_")))
+                return true;
+
             if (string.IsNullOrEmpty(member.DeclaringType?.Namespace))
                 return false;
 
