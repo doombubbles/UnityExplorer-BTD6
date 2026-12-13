@@ -1,3 +1,20 @@
+<h1 align="center">
+<a href="https://github.com/doombubbles/UnityExplorer-BTD6/releases/latest/download/UnityExplorer.BTD6.dll">
+    <img align="left" alt="Icon" height="75" src="img/logo.png">
+    <img align="right" alt="Download" height="75" src="https://raw.githubusercontent.com/gurrenm3/BTD-Mod-Helper/master/BloonsTD6%20Mod%20Helper/Resources/DownloadBtn.png">
+</a>
+Unity Explorer BTD6
+</h1>
+<h3 align="center">
+A fork of Unity Explorer for the <a href="https://gurrenm3.github.io/BTD-Mod-Helper/mod-browser">BTD6 Mod Browser</a>
+</h3>
+
+- Adds ModHelperData to support the BTD6 Mod Browser and auto updating
+- Uses ILRepack to create one bundled dll (no separate UserLibs/UniverseLib.dll needed)
+- Fixes a few other issues that crop up during use in BTD6
+
+---
+
 <p align="center">
   <img align="center" src="img/icon.png">
 </p>

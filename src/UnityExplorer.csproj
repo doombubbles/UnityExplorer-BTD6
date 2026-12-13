@@ -14,7 +14,7 @@
     <!-- MSBuildの.NET8対応に伴って勝手にバージョンにハッシュ値入れられてBepInExのロード不具合が出たため、明示的に無効化しておく -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Optimize>true</Optimize>
-    <Configurations>BIE_Cpp;BIE_Cpp_CoreCLR;BIE_Unity_Cpp_CoreCLR;BIE5_Mono;BIE6_Mono;BIE6_Unity_Mono;ML_Cpp_net6;ML_Cpp_CoreCLR;ML_Cpp_net472;ML_Mono;STANDALONE_Mono;STANDALONE_Cpp;STANDALONE_Cpp_CoreCLR</Configurations>
+    <Configurations>BIE_Cpp;BIE_Cpp_CoreCLR;BIE_Unity_Cpp_CoreCLR;BIE5_Mono;BIE6_Mono;BIE6_Unity_Mono;ML_Cpp_net6;ML_Cpp_CoreCLR;ML_Cpp_BTD6;ML_Cpp_net472;ML_Mono;STANDALONE_Mono;STANDALONE_Cpp;STANDALONE_Cpp_CoreCLR</Configurations>
   </PropertyGroup>
 
 
@@ -58,6 +58,13 @@
     <OutputPath>..\Release\UnityExplorer.MelonLoader.IL2CPP.CoreCLR\</OutputPath>
     <DefineConstants>CPP,ML,INTEROP</DefineConstants>
     <AssemblyName>UnityExplorer.ML.IL2CPP.CoreCLR</AssemblyName>
+  </PropertyGroup>
+  <!-- ML IL2CPP BTD6 -->
+  <PropertyGroup Condition="'$(Configuration)'=='ML_Cpp_BTD6'">
+    <TargetFramework>net6</TargetFramework>
+    <OutputPath>..\Release\UnityExplorer.MelonLoader.IL2CPP.BTD6.Unmerged\</OutputPath>
+    <DefineConstants>CPP,ML,INTEROP,BTD6</DefineConstants>
+    <AssemblyName>UnityExplorer.BTD6</AssemblyName>
   </PropertyGroup>
   <!-- ML MONO -->
   <PropertyGroup Condition="'$(Configuration)'=='ML_Mono'">

@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="btd6\BTD6.targets" Condition="'$(BTD6Build)' == 'true'" />
+</Project>

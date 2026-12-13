@@ -1,0 +1,56 @@
+<Project>
+  <!-- Builds against a BTD6 install rather than lib/, whose interop assemblies don't match Unity 6 at runtime -->
+  <PropertyGroup>
+    <BloonsTD6 Condition="'$(BloonsTD6)' == ''">C:\Program Files (x86)\Steam\steamapps\common\BloonsTD6</BloonsTD6>
+    <MelonLoaderDir>$(BloonsTD6)\MelonLoader\net6</MelonLoaderDir>
+    <Il2CppAssembliesDir>$(BloonsTD6)\MelonLoader\Il2CppAssemblies</Il2CppAssembliesDir>
+    <UniverseLibDir>$(MSBuildThisFileDirectory)..\UniverseLib\Release\UniverseLib.Il2Cpp.Interop.BTD6</UniverseLibDir>
+    <MergedDir>$(MSBuildThisFileDirectory)..\Release\UnityExplorer.MelonLoader.IL2CPP.BTD6</MergedDir>
+    <!-- MelonLoader's logging assembly references a newer DiagnosticSource than net6; harmless at runtime -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="Il2CppInterop.Common;Il2CppInterop.Runtime;HarmonyX;Samboy063.Tomlet" />
+    <Reference Include="Il2CppInterop.Common;Il2CppInterop.Runtime;0Harmony;Tomlet;Microsoft.Extensions.Logging.Abstractions">
+      <HintPath>$(MelonLoaderDir)\%(Identity).dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Compile Include="$(MSBuildThisFileDirectory)NullableAttributePolyfill.cs" Link="NullableAttributePolyfill.cs" />
+  </ItemGroup>
+
+  <Target Name="UseGameReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' == 'UniverseLib'">
+    <ItemGroup>
+      <_InteropRef Include="@(Reference)" Condition="$([System.String]::Copy('%(Reference.HintPath)').Contains('lib\interop\'))" />
+      <Reference Remove="@(_InteropRef)" />
+      <Reference Include="@(_InteropRef)" HintPath="$(Il2CppAssembliesDir)\%(Identity).dll" Private="False" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'UnityExplorer'">
+    <Reference Include="MelonLoader" HintPath="$(MelonLoaderDir)\MelonLoader.dll" Private="False" />
+    <Reference Include="Il2Cppmscorlib;Il2CppSystem.Core;UnityEngine;UnityEngine.AudioModule;UnityEngine.CoreModule;UnityEngine.PhysicsModule;UnityEngine.TextRenderingModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.IMGUIModule">
+      <HintPath>$(Il2CppAssembliesDir)\%(Identity).dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UniverseLib" HintPath="$(UniverseLibDir)\UniverseLib.ML.IL2CPP.Interop.dll" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\ModHelperData.cs" Link="ModHelperData.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\img\logo.png" LogicalName="UnityExplorer.logo.png" />
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.29" GeneratePathProperty="true" ExcludeAssets="build" />
+  </ItemGroup>
+
+  <UsingTask TaskName="ILRepack" AssemblyFile="$(PkgILRepack_Lib_MSBuild_Task)\build\ILRepack.Lib.MSBuild.Task.dll" Condition="'$(MSBuildProjectName)' == 'UnityExplorer'" />
+
+  <Target Name="BuildUniverseLib" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' == 'UnityExplorer'">
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)../UniverseLib/src/UniverseLib.csproj&quot; -c Release_IL2CPP_Interop_ML -p:BTD6Build=true -p:BloonsTD6=&quot;$(BloonsTD6)&quot; -p:OutputPath=&quot;$(UniverseLibDir)/&quot;" />
+  </Target>
+
+  <Target Name="MergeAssemblies" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'UnityExplorer'">
+    <ItemGroup>
+      <InputAssemblies Include="$(TargetPath);$(TargetDir)mcs.dll;$(TargetDir)UniverseLib.ML.IL2CPP.Interop.dll" />
+      <LibraryPaths Include="$(MelonLoaderDir);$(Il2CppAssembliesDir);$(MSBuildThisFileDirectory)..\lib\net6" />
+    </ItemGroup>
+    <ILRepack InputAssemblies="@(InputAssemblies)" LibraryPath="@(LibraryPaths)" OutputFile="$(MergedDir)\$(TargetFileName)" TargetKind="Dll" Internalize="true" Parallel="true" />
+    <Copy Condition="'$(InstallToGame)' == 'true'" SourceFiles="$(MergedDir)\$(TargetFileName)" DestinationFolder="$(BloonsTD6)\Mods" />
+  </Target>
+</Project>

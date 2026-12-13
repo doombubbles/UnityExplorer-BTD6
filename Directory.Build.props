@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'ML_Cpp_BTD6'">
+    <BTD6Build>true</BTD6Build>
+  </PropertyGroup>
+
+  <!-- BTD6 builds restore a different package graph, so they get their own obj folder -->
+  <PropertyGroup Condition="'$(BTD6Build)' == 'true'">
+    <BaseIntermediateOutputPath>obj\btd6\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

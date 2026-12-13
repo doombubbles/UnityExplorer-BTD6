@@ -20,9 +20,15 @@ namespace UnityExplorer;
 
 public static class ExplorerCore
 {
+#if BTD6
+    public const string NAME = ModHelperData.Name;
+    public const string VERSION = ModHelperData.Version;
+    public const string AUTHOR = ModHelperData.Author;
+#else
     public const string NAME = "UnityExplorer";
     public const string VERSION = "4.13.6";
     public const string AUTHOR = "Sinai, yukieiji";
+#endif
     public const string GUID = "com.sinai.unityexplorer";
 
     public static IExplorerLoader Loader { get; private set; }
