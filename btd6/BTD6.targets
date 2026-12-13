@@ -21,7 +21,7 @@
 
   <Target Name="UseGameReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' == 'UniverseLib'">
     <ItemGroup>
-      <_InteropRef Include="@(Reference)" Condition="$([System.String]::Copy('%(Reference.HintPath)').Contains('lib\interop\'))" />
+      <_InteropRef Include="@(Reference)" Condition="$([System.String]::Copy('%(Reference.HintPath)').Replace('\', '/').Contains('lib/interop/'))" />
       <Reference Remove="@(_InteropRef)" />
       <Reference Include="@(_InteropRef)" HintPath="$(Il2CppAssembliesDir)\%(Identity).dll" Private="False" />
     </ItemGroup>
